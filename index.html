@@ -48,6 +48,143 @@
             100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
         }
 
+        /* LOADING SCREEN STYLES */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #533483 100%);
+        }
+
+        .loading-container {
+            text-align: center;
+            padding: 40px 20px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .loading-logo {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #00f5ff, #7b68ee);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 45px;
+            animation: loadingPulse 2s infinite;
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.3);
+        }
+
+        .loading-title {
+            font-size: clamp(28px, 8vw, 36px);
+            font-weight: 700;
+            background: linear-gradient(135deg, #00f5ff, #7b68ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .loading-subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: clamp(14px, 4vw, 16px);
+            margin-bottom: 30px;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .loading-progress {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00f5ff, #7b68ee, #ff6b9d);
+            border-radius: 10px;
+            width: 0%;
+            animation: loadingProgress 3s ease-in-out forwards;
+            box-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
+        }
+
+        .loading-message {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: clamp(16px, 4vw, 18px);
+            font-weight: 500;
+            animation: fadeInUp 1s ease-out 0.6s both, blink 2s infinite 1s;
+        }
+
+        @keyframes loadingPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 30px rgba(0, 245, 255, 0.3);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 40px rgba(0, 245, 255, 0.6);
+            }
+        }
+
+        @keyframes loadingProgress {
+            0% { width: 0%; }
+            30% { width: 25%; }
+            60% { width: 65%; }
+            85% { width: 90%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.5; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Loading Screen Responsive */
+        @media (max-width: 480px) {
+            .loading-container {
+                padding: 30px 15px;
+            }
+            
+            .loading-logo {
+                width: 80px;
+                height: 80px;
+                font-size: 36px;
+            }
+        }
+
         /* AUTH SCREEN STYLES - Mobile Optimized */
         .auth-screen {
             position: fixed;
@@ -641,6 +778,19 @@
     </style>
 </head>
 <body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-container">
+            <div class="loading-logo">🤖</div>
+            <h1 class="loading-title">Luminas AI</h1>
+            <p class="loading-subtitle">Initializing secure connection...</p>
+            <div class="loading-progress">
+                <div class="progress-bar"></div>
+            </div>
+            <p class="loading-message">Wait few moments...</p>
+        </div>
+    </div>
+
     <!-- Animated Background Particles -->
     <div class="bg-particles" id="bgParticles"></div>
 
@@ -1172,7 +1322,8 @@
             const vh = window.innerHeight * 0.01;
             document.documentElement.style.setProperty('--vh', `${vh}px`);
             
-            initParticles();
+            // Show loading screen first
+            showLoadingScreen();
             
             // Handle Enter key in auth inputs
             document.getElementById('nameInput').addEventListener('keypress', function(e) {
@@ -1195,6 +1346,54 @@
                 });
             });
         });
+
+        // Show Loading Screen
+        function showLoadingScreen() {
+            const loadingScreen = document.getElementById('loadingScreen');
+            const authScreen = document.getElementById('authScreen');
+            
+            // Make sure loading screen is visible
+            loadingScreen.style.display = 'flex';
+            authScreen.style.display = 'none';
+            
+            // Start loading process
+            setTimeout(() => {
+                // Simulate loading steps
+                updateLoadingMessage("Connecting to AI systems...", 1000);
+                updateLoadingMessage("Authenticating security protocols...", 2000);
+                updateLoadingMessage("Preparing interface...", 3000);
+                updateLoadingMessage("Almost ready...", 3800);
+                
+                // Hide loading screen and show auth screen
+                setTimeout(() => {
+                    loadingScreen.style.animation = 'fadeOut 0.8s ease-out forwards';
+                    
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                        authScreen.style.display = 'flex';
+                        authScreen.style.animation = 'fadeIn 0.8s ease-out forwards';
+                        
+                        // Initialize particles after loading
+                        initParticles();
+                    }, 800);
+                }, 4200);
+                
+            }, 500);
+        }
+
+        // Update Loading Message
+        function updateLoadingMessage(message, delay) {
+            setTimeout(() => {
+                const loadingMessage = document.querySelector('.loading-subtitle');
+                if (loadingMessage) {
+                    loadingMessage.style.animation = 'fadeOut 0.3s ease-out';
+                    setTimeout(() => {
+                        loadingMessage.textContent = message;
+                        loadingMessage.style.animation = 'fadeInUp 0.5s ease-out';
+                    }, 300);
+                }
+            }, delay);
+        }
 
         // Touch event optimizations
         let touchStartY = 0;
